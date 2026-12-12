@@ -1,0 +1,114 @@
+{
+  "name": "Unified Fleet Maintenance + Risk Predictor",
+  "version": "3.0",
+  "algorithm": "Random Forest",
+  "datasets": [
+    "synthetic_indian_20k",
+    "dynamic_supply_chain_32k"
+  ],
+  "maintenance_accuracy_pct": 95.28,
+  "maintenance_cv_pct": 94.9,
+  "risk_accuracy_pct": 100.0,
+  "maintenance_train": 16000,
+  "maintenance_test": 4000,
+  "risk_train": 25652,
+  "risk_test": 6413,
+  "train_test_split": "80/20",
+  "features": [
+    "age_years",
+    "mileage_km",
+    "days_since_service",
+    "engine_temp_celsius",
+    "tyre_pressure_psi",
+    "battery_voltage",
+    "oil_level_percent",
+    "brake_pad_percent",
+    "vt_enc",
+    "km_norm",
+    "temp_over_safe",
+    "tyre_under",
+    "batt_under"
+  ],
+  "risk_features": [
+    "traffic_congestion_level",
+    "weather_condition_severity",
+    "route_risk_level",
+    "driver_behavior_score",
+    "fatigue_monitoring_score",
+    "disruption_likelihood_score"
+  ],
+  "feature_importances": {
+    "age_years": 0.0825,
+    "mileage_km": 0.2354,
+    "days_since_service": 0.0154,
+    "engine_temp_celsius": 0.1132,
+    "tyre_pressure_psi": 0.0211,
+    "battery_voltage": 0.0385,
+    "oil_level_percent": 0.0067,
+    "brake_pad_percent": 0.0882,
+    "vt_enc": 0.0025,
+    "km_norm": 0.2264,
+    "temp_over_safe": 0.1186,
+    "tyre_under": 0.0189,
+    "batt_under": 0.0325
+  },
+  "risk_feature_importances": {
+    "traffic_congestion_level": 0.0021,
+    "weather_condition_severity": 0.0016,
+    "route_risk_level": 0.0015,
+    "driver_behavior_score": 0.0018,
+    "fatigue_monitoring_score": 0.0017,
+    "disruption_likelihood_score": 0.9912
+  },
+  "risk_weights": {
+    "engine": 0.35,
+    "tyre": 0.22,
+    "battery": 0.16,
+    "brake": 0.2,
+    "oil": 0.07
+  },
+  "engine_thresh": {
+    "warning": 90,
+    "critical": 105
+  },
+  "tyre_thresh": {
+    "warning": 100,
+    "critical": 80
+  },
+  "battery_thresh": {
+    "warning": 12.4,
+    "critical": 11.8
+  },
+  "oil_thresh": {
+    "warning": 30,
+    "critical": 15
+  },
+  "brake_thresh": {
+    "warning": 35,
+    "critical": 20
+  },
+  "risk_classes": {
+    "low": 0.22,
+    "medium": 0.4,
+    "high": 0.65,
+    "critical": 1.0
+  },
+  "maintenance_threshold": 0.4,
+  "repair_cost_coefficients": {
+    "engine": 48000,
+    "tyre": 18000,
+    "battery": 8500,
+    "brake": 14000,
+    "oil": 3500
+  },
+  "fatigue_thresholds": {
+    "0.25": 0.2783,
+    "0.5": 0.6831,
+    "0.75": 0.9373,
+    "0.9": 0.9935
+  },
+  "dyn_high_risk_delay_prob": 0.6986,
+  "dyn_moderate_risk_delay_prob": 0.6965,
+  "dyn_low_risk_delay_prob": 0.707,
+  "smart_asset_util_mean": 79.6
+}

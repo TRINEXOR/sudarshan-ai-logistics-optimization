@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── CSS Variables — Light Blue Professional Theme ─────── */
+:root {
+  --bg:       #f0f4f8;
+  --bg2:      #ffffff;
+  --bg3:      #e8f0f7;
+  --card:     #ffffff;
+  --card2:    #f7fafd;
+  --border:   #c8daea;
+  --border2:  #b0ccdf;
+  --accent:   #1a6fad;
+  --accent2:  #0e8fcc;
+  --accent3:  #5b3ebd;
+  --green:    #0f9a6e;
+  --amber:    #d97706;
+  --red:      #dc2626;
+  --pink:     #db2777;
+  --text:     #0f2233;
+  --text2:    #3a5a72;
+  --text3:    #6b8ea6;
+  --shadow:   0 1px 4px rgba(10,60,100,.08), 0 4px 16px rgba(10,60,100,.06);
+  --shadow-md:0 2px 8px rgba(10,60,100,.10), 0 8px 24px rgba(10,60,100,.08);
+}
+
+/* ── Base ─────────────────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: #e8f0f7; }
+::-webkit-scrollbar-thumb { background: #a8c4d8; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #1a6fad; }
+
+/* ── Selection ────────────────────────────────────────── */
+::selection { background: rgba(26,111,173,.15); color: var(--text); }
+
+/* ── Cards ────────────────────────────────────────────── */
+.plos-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* ── Form label ───────────────────────────────────────── */
+.form-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text2);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+
+/* ── Loader ───────────────────────────────────────────── */
+.plos-loader {
+  width: 36px; height: 36px;
+  border: 3px solid #c8daea;
+  border-top-color: #1a6fad;
+  border-radius: 50%;
+  animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* ── Gradient text ────────────────────────────────────── */
+.text-gradient {
+  background: linear-gradient(135deg, #1a6fad, #0e8fcc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Table ────────────────────────────────────────────── */
+table { border-collapse: collapse; width: 100%; }
+th { background: #e8f0f7; color: var(--text2); font-size: 11px; font-weight:700; text-transform:uppercase; letter-spacing:.6px; padding:9px 12px; text-align:left; border-bottom:1px solid var(--border); }
+td { padding:9px 12px; border-bottom:1px solid #e8f0f7; font-size:13px; color:var(--text); }
+tr:hover td { background:#f7fafd; }

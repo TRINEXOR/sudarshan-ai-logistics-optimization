@@ -1,0 +1,33 @@
+{
+  "version": "3.0",
+  "training_date": "2026-07-29",
+  "total_rows": 154635,
+  "train_test_split": "80/20",
+  "datasets": {
+    "synthetic_indian": 121570,
+    "smart_logistics": 1000,
+    "dynamic_supply_chain": 32065
+  },
+  "models": {
+    "delivery_delay": {
+      "accuracy_pct": 72.32,
+      "cv_pct": 68.27
+    },
+    "fuel_prediction": {
+      "r2": 0.9963,
+      "mae_litres": 9.1,
+      "eta_r2": -0.004
+    },
+    "fleet_maintenance": {
+      "accuracy_pct": 95.28,
+      "risk_accuracy_pct": 100.0
+    },
+    "demand_forecast": {
+      "avg_r2": 0.6692
+    },
+    "route_efficiency": {
+      "r2": 0.9965,
+      "mae_litres": 4.81
+    }
+  }
+}
