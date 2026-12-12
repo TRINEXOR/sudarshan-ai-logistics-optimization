@@ -1,0 +1,107 @@
+{
+  "name": "Unified Delivery Delay Predictor",
+  "version": "3.0",
+  "algorithm": "Gradient Boosting Classifier",
+  "datasets": [
+    "synthetic_indian_50k",
+    "smart_logistics_1k",
+    "dynamic_supply_chain_32k"
+  ],
+  "total_combined_samples": 83065,
+  "train_samples": 66452,
+  "test_samples": 16613,
+  "train_test_split": "80/20",
+  "accuracy_pct": 72.32,
+  "cv_accuracy_pct": 68.27,
+  "features": [
+    "distance_km",
+    "w_enc",
+    "t_enc",
+    "v_enc",
+    "driver_experience_years",
+    "package_weight_kg",
+    "departure_hour",
+    "is_night",
+    "weather_sev"
+  ],
+  "feature_importances": {
+    "distance_km": 0.4419,
+    "w_enc": 0.0484,
+    "t_enc": 0.1044,
+    "v_enc": 0.0086,
+    "driver_experience_years": 0.0446,
+    "package_weight_kg": 0.1243,
+    "departure_hour": 0.0427,
+    "is_night": 0.0014,
+    "weather_sev": 0.1835
+  },
+  "base_delay_rate": 0.4744,
+  "weather_risk": {
+    "Clear": 0.4187,
+    "Cloudy": 0.4571,
+    "Fog": 0.6697,
+    "Hail": 0.4797,
+    "Heavy Rain": 0.4552,
+    "Rain": 0.3641
+  },
+  "traffic_risk": {
+    "High": 0.547,
+    "Low": 0.4363,
+    "Moderate": 0.4159,
+    "Severe": 0.5457
+  },
+  "hour_risk": {
+    "0": 0.2604,
+    "1": 0.3062,
+    "2": 0.2694,
+    "3": 0.2756,
+    "4": 0.2775,
+    "5": 0.2816,
+    "6": 0.258,
+    "7": 0.2897,
+    "8": 0.353,
+    "9": 0.364,
+    "10": 0.3527,
+    "11": 0.2856,
+    "12": 0.281,
+    "13": 0.2672,
+    "14": 0.2711,
+    "15": 0.2971,
+    "16": 0.2946,
+    "17": 0.3466,
+    "18": 0.3491,
+    "19": 0.354,
+    "20": 0.3632,
+    "21": 0.2943,
+    "22": 0.2779,
+    "23": 0.2807
+  },
+  "dist_risks": {
+    "low": 0.2,
+    "medium": 0.31,
+    "high": 0.4,
+    "very_high": 0.52
+  },
+  "dist_thresholds": {
+    "low": 300,
+    "medium": 700,
+    "high": 1200
+  },
+  "exp_reduction_per_year": 0.008,
+  "max_exp_reduction": 0.12,
+  "weight_risks": {
+    "heavy": 0.09,
+    "medium": 0.04
+  },
+  "weight_thresholds": {
+    "heavy": 15000,
+    "medium": 8000
+  },
+  "dyn_eta_variation_mean": 2.893,
+  "dyn_eta_traffic_coeff": -0.0049,
+  "dyn_eta_weather_coeff": 0.0063,
+  "dyn_eta_risk_coeff": -0.0058,
+  "dyn_delay_prob_mean": 0.6991,
+  "smart_heavy_traffic_delay": 1.0,
+  "smart_avg_waiting_min": 35.1
+}

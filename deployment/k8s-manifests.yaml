@@ -1,0 +1,352 @@
+# ─────────────────────────────────────────────────────────────
+# PLOS Kubernetes Deployment Manifests
+# Apply: kubectl apply -f deployment/k8s/
+# ─────────────────────────────────────────────────────────────
+
+---
+# Namespace
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: plos
+  labels:
+    app: plos
+    environment: production
+
+---
+# ConfigMap
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: plos-config
+  namespace: plos
+data:
+  ENVIRONMENT: "production"
+  LOG_LEVEL: "INFO"
+  DB_ECHO: "false"
+  ALLOWED_ORIGINS: "https://plos.yourdomain.com"
+
+---
+# Secret (base64 encoded in production)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: plos-secrets
+  namespace: plos
+type: Opaque
+stringData:
+  DATABASE_URL: "postgresql+asyncpg://plos_user:plos_pass@plos-postgres:5432/plos_db"
+  REDIS_URL: "redis://:plos_redis_pass@plos-redis:6379/0"
+  SECRET_KEY: "change-this-to-a-strong-secret-in-production-256-bits"
+  SENDGRID_API_KEY: "SG.your-key-here"
+  TWILIO_ACCOUNT_SID: "ACyour-sid-here"
+  TWILIO_AUTH_TOKEN: "your-auth-token"
+
+---
+# PostgreSQL Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plos-postgres
+  namespace: plos
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: plos-postgres
+  template:
+    metadata:
+      labels:
+        app: plos-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:15-alpine
+          env:
+            - name: POSTGRES_USER
+              value: plos_user
+            - name: POSTGRES_PASSWORD
+              value: plos_pass
+            - name: POSTGRES_DB
+              value: plos_db
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: /var/lib/postgresql/data
+          resources:
+            requests:
+              memory: "512Mi"
+              cpu: "250m"
+            limits:
+              memory: "2Gi"
+              cpu: "1000m"
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "plos_user", "-d", "plos_db"]
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: postgres-pvc
+
+---
+# PostgreSQL Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: plos-postgres
+  namespace: plos
+spec:
+  selector:
+    app: plos-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
+  type: ClusterIP
+
+---
+# PostgreSQL PVC
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-pvc
+  namespace: plos
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 50Gi
+  storageClassName: standard
+
+---
+# Redis Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plos-redis
+  namespace: plos
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: plos-redis
+  template:
+    metadata:
+      labels:
+        app: plos-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          command: ["redis-server", "--requirepass", "plos_redis_pass", "--appendonly", "yes"]
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+
+---
+# Redis Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: plos-redis
+  namespace: plos
+spec:
+  selector:
+    app: plos-redis
+  ports:
+    - port: 6379
+  type: ClusterIP
+
+---
+# Backend Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plos-backend
+  namespace: plos
+  labels:
+    app: plos-backend
+    version: "3.2.1"
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: plos-backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels:
+        app: plos-backend
+    spec:
+      containers:
+        - name: backend
+          image: your-registry/plos-backend:3.2.1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: plos-config
+            - secretRef:
+                name: plos-secrets
+          resources:
+            requests:
+              memory: "1Gi"
+              cpu: "500m"
+            limits:
+              memory: "4Gi"
+              cpu: "2000m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 40
+            periodSeconds: 15
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 20
+            periodSeconds: 10
+
+---
+# Backend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: plos-backend
+  namespace: plos
+spec:
+  selector:
+    app: plos-backend
+  ports:
+    - port: 8000
+      targetPort: 8000
+  type: ClusterIP
+
+---
+# Backend HPA
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: plos-backend-hpa
+  namespace: plos
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: plos-backend
+  minReplicas: 3
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70
+    - type: Resource
+      resource:
+        name: memory
+        target:
+          type: Utilization
+          averageUtilization: 80
+
+---
+# Frontend Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: plos-frontend
+  namespace: plos
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: plos-frontend
+  template:
+    metadata:
+      labels:
+        app: plos-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: your-registry/plos-frontend:3.2.1
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NEXT_PUBLIC_API_URL
+              value: "https://plos.yourdomain.com/api/v1"
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "1Gi"
+              cpu: "1000m"
+
+---
+# Frontend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: plos-frontend
+  namespace: plos
+spec:
+  selector:
+    app: plos-frontend
+  ports:
+    - port: 3000
+  type: ClusterIP
+
+---
+# Ingress (Nginx)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: plos-ingress
+  namespace: plos
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/rate-limit: "30"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - plos.yourdomain.com
+      secretName: plos-tls
+  rules:
+    - host: plos.yourdomain.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: plos-backend
+                port:
+                  number: 8000
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: plos-frontend
+                port:
+                  number: 3000

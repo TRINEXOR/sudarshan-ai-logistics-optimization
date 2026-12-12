@@ -1,0 +1,91 @@
+{
+  "name": "Unified Fuel + Travel Time Predictor",
+  "version": "3.0",
+  "algorithm": "Gradient Boosting Regressor",
+  "datasets": [
+    "synthetic_indian_30k",
+    "dynamic_supply_chain_32k"
+  ],
+  "fuel_train_samples": 24000,
+  "fuel_test_samples": 6000,
+  "eta_train_samples": 25652,
+  "eta_test_samples": 6413,
+  "train_test_split": "80/20",
+  "fuel_r2": 0.9963,
+  "fuel_mae_litres": 9.1,
+  "eta_r2": -0.004,
+  "eta_mae_hours": 1.968,
+  "features": [
+    "distance_km",
+    "vt_enc",
+    "rd_enc",
+    "average_speed_kmh",
+    "temperature_celsius",
+    "ac_usage",
+    "load_weight_kg",
+    "load_factor"
+  ],
+  "feature_importances": {
+    "distance_km": 0.5303,
+    "vt_enc": 0.0753,
+    "rd_enc": 0.0389,
+    "average_speed_kmh": 0.0002,
+    "temperature_celsius": 0.0027,
+    "ac_usage": 0.0008,
+    "load_weight_kg": 0.1603,
+    "load_factor": 0.1915
+  },
+  "eta_feature_importances": {
+    "traffic_congestion": 0.2445,
+    "weather_severity": 0.3218,
+    "route_risk": 0.2177,
+    "fatigue_score": 0.216
+  },
+  "vehicle_base_rate": {
+    "Container Truck": 41.68,
+    "Heavy Truck": 36.62,
+    "Light Commercial": 15.7,
+    "Medium Truck": 23.44,
+    "Mini Truck": 13.01,
+    "Refrigerated": 44.25
+  },
+  "road_multiplier": {
+    "City Roads": 1.3671,
+    "Ghat/Mountain Road": 1.3085,
+    "Mixed Urban-Highway": 1.1901,
+    "National Highway (NH)": 1.0,
+    "State Highway": 1.0723
+  },
+  "vehicle_empty_weight": {
+    "Mini Truck": 1200,
+    "Light Commercial": 2000,
+    "Medium Truck": 6000,
+    "Heavy Truck": 12000,
+    "Container Truck": 16000,
+    "Refrigerated": 14000
+  },
+  "load_factor_coeff": 0.18,
+  "speed_optimal_kmh": 67,
+  "ac_fuel_penalty": 0.08,
+  "co2_per_litre": 2.65,
+  "diesel_price_inr": 92.5,
+  "dyn_fuel_mean": 8.012,
+  "dyn_fuel_traffic_coeff": 0.005,
+  "dyn_eta_mean_hours": 2.893,
+  "dyn_eta_weather_coeff": 0.0063,
+  "dyn_eta_traffic_coeff": -0.0049,
+  "algo_selection": {
+    "short_range_km": 300,
+    "short_algo": "Dijkstra",
+    "medium_range_km": 800,
+    "medium_algo": "A* Algorithm",
+    "long_range_km": 9999,
+    "long_algo": "Genetic Algorithm",
+    "savings_pct": {
+      "Dijkstra": 11.5,
+      "A* Algorithm": 13.0,
+      "Genetic Algorithm": 15.2,
+      "VRP Solver": 14.8
+    }
+  }
+}

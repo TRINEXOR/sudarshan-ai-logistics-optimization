@@ -1,0 +1,170 @@
+version: "3.9"
+
+# ─────────────────────────────────────────────────────────────
+# PLOS — Docker Compose Stack
+# Services: PostgreSQL • Redis • FastAPI Backend • Next.js Frontend • Nginx
+# ─────────────────────────────────────────────────────────────
+
+services:
+
+  # ── PostgreSQL Database ────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: plos_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: plos_user
+      POSTGRES_PASSWORD: plos_pass
+      POSTGRES_DB: plos_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plos_user -d plos_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - plos_network
+
+  # ── Redis (Caching & Task Queue) ──────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: plos_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass plos_redis_pass
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - plos_network
+
+  # ── FastAPI Backend ────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: ../docker/Dockerfile.backend
+    container_name: plos_backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+asyncpg://plos_user:plos_pass@postgres:5432/plos_db
+      REDIS_URL: redis://:plos_redis_pass@redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:-change-this-in-production-please}
+      ENVIRONMENT: ${ENVIRONMENT:-production}
+      ALLOWED_ORIGINS: "http://localhost:3000,https://plos.yourdomain.com"
+      DB_ECHO: "false"
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./backend:/app
+      - ml_models:/app/ml/saved_models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    networks:
+      - plos_network
+
+  # ── Celery Worker (async ML tasks) ────────────────────────
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: ../docker/Dockerfile.backend
+    container_name: plos_celery
+    restart: unless-stopped
+    command: celery -A services.tasks worker --loglevel=info --concurrency=4
+    environment:
+      DATABASE_URL: postgresql+asyncpg://plos_user:plos_pass@postgres:5432/plos_db
+      REDIS_URL: redis://:plos_redis_pass@redis:6379/0
+    depends_on:
+      - backend
+      - redis
+    volumes:
+      - ./backend:/app
+      - ml_models:/app/ml/saved_models
+    networks:
+      - plos_network
+
+  # ── Next.js Frontend ───────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: ../docker/Dockerfile.frontend
+    container_name: plos_frontend
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:8000/api/v1
+      NEXT_PUBLIC_APP_NAME: PLOS
+    ports:
+      - "3000:3000"
+    depends_on:
+      - backend
+    networks:
+      - plos_network
+
+  # ── Nginx Reverse Proxy ───────────────────────────────────
+  nginx:
+    image: nginx:1.25-alpine
+    container_name: plos_nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./docker/ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - plos_network
+
+  # ── pgAdmin (optional — dev only) ─────────────────────────
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: plos_pgadmin
+    restart: unless-stopped
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@plos.local
+      PGADMIN_DEFAULT_PASSWORD: admin123
+    ports:
+      - "5050:80"
+    profiles:
+      - dev   # only starts with: docker compose --profile dev up
+    depends_on:
+      - postgres
+    networks:
+      - plos_network
+
+
+# ── Volumes ───────────────────────────────────────────────────
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+  ml_models:
+    driver: local
+
+
+# ── Networks ──────────────────────────────────────────────────
+networks:
+  plos_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16

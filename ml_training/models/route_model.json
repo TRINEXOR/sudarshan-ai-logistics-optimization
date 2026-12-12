@@ -1,0 +1,67 @@
+{
+  "name": "Route Efficiency + Auto Algo Selector",
+  "version": "3.0",
+  "algorithm": "Gradient Boosting Regressor",
+  "datasets": [
+    "synthetic_indian_15k",
+    "dynamic_supply_chain_32k"
+  ],
+  "train_samples": 12000,
+  "test_samples": 3000,
+  "train_test_split": "80/20",
+  "r2_score": 0.9965,
+  "mae_litres": 4.81,
+  "features": [
+    "distance_km",
+    "vt_enc",
+    "algo_enc",
+    "avg_speed_kmh",
+    "cargo_weight_kg",
+    "load_ratio"
+  ],
+  "feature_importances": {
+    "distance_km": 0.5066,
+    "vt_enc": 0.4931,
+    "algo_enc": 0.0,
+    "avg_speed_kmh": 0.0001,
+    "cargo_weight_kg": 0.0001,
+    "load_ratio": 0.0001
+  },
+  "algorithm_savings_pct": {
+    "A*": 13.01,
+    "Dijkstra": 13.02,
+    "Genetic Algorithm": 12.98,
+    "VRP Solver": 13.0
+  },
+  "vehicle_fuel_per_100km": {
+    "Container Truck": 29.74,
+    "Heavy Truck": 26.07,
+    "Light Commercial": 11.17,
+    "Medium Truck": 16.74,
+    "Mini Truck": 9.29,
+    "Refrigerated": 31.62
+  },
+  "auto_algo_rules": {
+    "short": {
+      "max_km": 300,
+      "algo": "Dijkstra",
+      "reason": "Fast convergence for short urban routes"
+    },
+    "medium": {
+      "max_km": 800,
+      "algo": "A* Algorithm",
+      "reason": "Best speed-accuracy tradeoff for medium NH routes"
+    },
+    "long": {
+      "max_km": 9999,
+      "algo": "Genetic Algorithm",
+      "reason": "Globally optimal for long hauls 800km+"
+    }
+  },
+  "road_factor": 1.32,
+  "toll_per_km": 0.85,
+  "avg_speed_kmh": 67,
+  "co2_per_litre": 2.65,
+  "dyn_shipping_cost_mean": 459.37,
+  "dyn_route_risk_mean": 7.001
+}
