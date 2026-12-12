@@ -51,10 +51,10 @@ A full-stack AI platform that brings **enterprise-grade logistics intelligence**
 │  Tailwind    │    JWT Auth      │  XGBoost (50K samples)│
 │  Framer      │    WebSockets    │  Random Forest        │
 │  Chart.js    │    Celery Tasks  │  Prophet (festivals)  │
-│  🇮🇳 India  │    PostgreSQL    │  A*/Dijkstra/GA/VRP   │
+│  India       │    PostgreSQL    │  A*/Dijkstra/GA/VRP   │
 │  Theme       │    Redis         │  Physics Fuel Model   │
 ├──────────────┴──────────────────┴───────────────────────┤
-│       Docker · Nginx · Kubernetes · GitHub Actions       │
+│       Docker · Nginx · Kubernetes · GitHub Actions      │
 └─────────────────────────────────────────────────────────┘
 ```
 
