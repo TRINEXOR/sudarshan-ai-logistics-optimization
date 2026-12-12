@@ -44,7 +44,7 @@ A full-stack AI platform that brings **enterprise-grade logistics intelligence**
 
 ```
 ┌─────────────────────────────────────────────────────────┐
-│            PLOS India — VandeBharatam 2024               │
+│                    Sudarshan AI                         │
 ├──────────────┬──────────────────┬───────────────────────┤
 │  Next.js 14  │    FastAPI       │   ML Engine (India)   │
 │  React 18    │    REST APIs     │                       │
